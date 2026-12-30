@@ -1,4 +1,5 @@
 import { FINISH_S, checkpoints } from './route.js';
+import { CHARGE_MAX } from './skate.js';
 
 const $ = (id) => document.getElementById(id);
 const BEST = 'nightline.best', SPLITS = 'nightline.splits', SETTINGS = 'nightline.settings';
@@ -23,6 +24,7 @@ const canShare = 'share' in navigator && /android|iphone|ipad|mac os/i.test(navi
 export function createUI(actions) {
   const body = document.body, set = (el, v) => { if (el.textContent !== v) el.textContent = v; };
   const best = () => { const v = parseFloat(load(BEST)); return v > 0 ? v : null; };
+  const charge = $('charge'), fill = charge.querySelector('i');
   const focus = (id) => $(id)?.querySelector('button')?.focus({ preventScroll: true });
   let opener = null, wake = 0, asleep = false, spaceDown = false;
   addEventListener('keydown', (e) => { if (e.code === 'Space') spaceDown = true; });
@@ -97,6 +99,11 @@ export function createUI(actions) {
       body.dataset.state = name; delete body.dataset.page; opener = null;
       document.activeElement?.blur(); clearTimeout(wake); asleep = false;
       if (name === 'menu') { const b = best(); set($('menu-best'), b ? `Best run ${formatTime(b)}` : ''); }
+      if (name === 'play' || name === 'crash') {
+        $('flash').classList.remove('on');
+        $('combo').classList.remove('on');
+        charge.hidden = true;
+      }
       if (name === 'pause') route($('here'), s, () => ({}));
       // A jump key still held at the line must not press "Ride again"
       const rouse = () => { if (spaceDown) wake = setTimeout(rouse, 80); else { asleep = false; focus('finish'); } };
@@ -104,6 +111,11 @@ export function createUI(actions) {
     },
     hud(r) {
       set($('time'), formatTime(r.time)); set($('speed'), String(Math.round(r.speed * 3.6))); set($('score'), r.score ? r.score.toLocaleString('en') : '');
+      charge.hidden = !r.charge || !!r.crashed;
+      if (!charge.hidden) {
+        fill.style.transform = `scaleX(${r.charge / CHARGE_MAX})`;
+        charge.classList.toggle('full', r.charge >= CHARGE_MAX);
+      }
       marker.style.left = place(r.s); $('progress').firstChild.style.transform = `scaleX(${Math.min(1, r.s / FINISH_S)})`;
       if (passed !== r.checkpoint) { passed = r.checkpoint; [...$('progress').querySelectorAll('span')].forEach((d, i) => d.classList.toggle('done', i <= passed)); }
     },

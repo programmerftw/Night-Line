@@ -89,6 +89,10 @@ kbd { display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.9r
 #flash, #prompt, #combo { position: absolute; left: 0; right: 0; text-align: center; }
 #flash { top: 13%; font-size: 2.4rem; font-weight: 600; opacity: 0; }
 #prompt { bottom: 10%; font-size: 2rem; font-weight: 600; }
+#charge { position: absolute; left: 50%; bottom: 5%; translate: -50%; width: min(12rem, 30vw); height: .42rem; background: rgba(var(--night), .75); box-shadow: 0 0 0 1px var(--hair); }
+#charge i { display: block; height: 100%; transform-origin: left; background: var(--amber); }
+#charge.full i { background: #fff; box-shadow: 0 0 .8rem var(--amber); }
+#charge span { position: absolute; right: 100%; top: 50%; translate: -.65rem -50%; font: 600 1.1rem "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .09em; }
 #combo { top: 21%; padding: 0 10vw; opacity: 0; }
 #combo b { display: block; font-size: clamp(2.2rem, 4.4vw, 4rem); font-weight: 800; line-height: .95; text-wrap: balance; }
 #combo span { font-size: 2rem; font-weight: 600; color: var(--amber); }
