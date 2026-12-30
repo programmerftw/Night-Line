@@ -27,6 +27,15 @@ Open the address it prints, usually http://localhost:5173.
 | `npm run preview` | Serve that build locally |
 | `npm test` | Ride physics tests, no browser needed |
 
+## Modes and scoring
+
+- **Time Trial** — Race your best ghost from the plaza to the harbor. The clock starts on the first push. Checkpoint resets keep the clock running.
+- **Trick Attack** — Aim for the highest score on the same descent. Each checkpoint banks your points. Resetting restores that bank, so replaying a section can't earn the same points twice. Your high score is separate from Time Trial times, splits and ghosts.
+
+Hold the jump button to fill the ollie meter. Release when it turns white for maximum height. Link tricks before landing to multiply their points: a kickflip and a heelflip score `(100 + 120) × 2 = 440`. For a **perfect landing**, finish the flip, release any grab and land straight without a hard impact after at least 3 m in the air. That adds 100 points after the multiplier, for 540 in this example.
+
+Finish a run to unlock achievements. Open **Achievements** from the main menu to check all six goals. After a crash, the game shows what went wrong and how to recover. Turn off **Camera shake & crash effects** to skip slow motion and the extra camera movement.
+
 ## Controls
 
 | Where | Keyboard | Gamepad | What it does |
@@ -62,7 +71,9 @@ Any desktop browser with WebGL 2. **Automatic** graphics picks a level from the 
 
 Tested so far, on an Apple M4 Pro: Chrome, and Safari's engine (WebKit), both at 60 frames per second. **Not yet tested:** Firefox, Windows, and real low-end hardware. Phones and tablets get a note asking for a keyboard or gamepad.
 
-Settings, best time, splits and the ghost stay in the browser's local storage. The game sends nothing anywhere and has no analytics.
+Graphics changes affect rendering immediately. If a preset requires different textures, use **Reload textures** in Settings to rebuild them, or wait until the next page load. Reloading ends an active run.
+
+Settings, best time, splits, the ghost, Trick Attack high score and achievements stay in the browser's local storage. The game sends nothing anywhere and has no analytics.
 
 ## Put it online
 
@@ -103,6 +114,7 @@ Serve it over HTTPS and with gzip or Brotli on, which most hosts do by default. 
 | `src/look.js`, `src/temporal.js` | Graphics levels, lights, wet-road mirror, temporal upscaling, contact shadows, haze |
 | `src/camera.js`, `src/input.js` | Chase camera and free look; keyboard, mouse, trackpad and gamepad |
 | `src/ui.js`, `src/audio.js`, `src/ghost.js` | Menus and saved results; sound and music; the ghost |
+| `src/results.js` | Mode-specific personal records and achievement rules |
 
 **Change the course** by editing `ROWS` in `src/route.js`. Road, buildings, camera, checkpoints and tests all follow from it. Ramps and ledges are the short lists near the end of that file.
 
