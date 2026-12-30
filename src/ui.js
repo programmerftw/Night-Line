@@ -3,6 +3,7 @@ import { CHARGE_MAX } from './skate.js';
 
 const $ = (id) => document.getElementById(id);
 const BEST = 'nightline.best', SPLITS = 'nightline.splits', SETTINGS = 'nightline.settings';
+const points = new Intl.NumberFormat('en').format;
 const RANKS = [[74, 'Gold run'], [80, 'Silver run'], [90, 'Bronze run'], [Infinity, 'Harbor reached']]; // seconds
 const STOPS = [...checkpoints, { name: 'Harbor', s: FINISH_S }], place = (s) => `${Math.min(100, (s / FINISH_S) * 100)}%`;
 // Private windows can refuse storage; the game still works, it just forgets.
@@ -127,10 +128,10 @@ export function createUI(actions) {
       this.flash(old ? `${checkpoints[i].name}  ${time <= old ? '-' : '+'}${Math.abs(time - old).toFixed(1)}` : checkpoints[i].name);
     },
     /** Name the landed tricks for a moment. */
-    combo({ names, points, jump }) {
+    combo({ names, points: total, jump, multiplier, perfect }) {
       const el = $('combo');
       $('combo-names').textContent = names.join(' + ');
-      $('combo-points').textContent = `${points.toLocaleString('en')}${jump > 3 ? `, ${Math.round(jump)} m` : ''}`;
+      $('combo-points').textContent = [multiplier > 1 && `×${multiplier}`, `+${points(total)}`, perfect && 'Perfect landing', jump > 3 && `${Math.round(jump)} m`].filter(Boolean).join(' · ');
       el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     },
     finish({ time, score, bestJump, splits }) {

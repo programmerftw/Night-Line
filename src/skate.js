@@ -280,18 +280,26 @@ function touchDown(r, rel, deck) {
     if (off > SKETCHY) return crash(r, 'sideways');
     if (r.trick && r.trick.p < CAUGHT) return crash(r, 'bail');
   }
+  const lateCatch = !!r.trick || r.grab > 0;
   if (r.trick) finishTrick(r);
   bankSpin(r, half);
   r.air = false; r.vy = 0; r.y = deck; r.grab = 0; r.fresh = false;
   r.speed *= 1 - 0.12 * off; // a crooked landing scrubs speed
   const jump = r.s - r.jumpFrom;
-  r.bestJump = Math.max(r.bestJump, jump);
   emit(r, 'land', Math.max(0, impact));
+  // Coasting behind the results screen must not change the submitted run.
+  if (r.finished) { r.combo = []; r.points = 0; return; }
+  r.bestJump = Math.max(r.bestJump, jump);
   if (r.combo.length) {
-    const points = Math.round((r.points * r.combo.length) / 10) * 10;
+    // A completed trick, wheels straight and a controlled impact. Add the bonus once, after the multiplier.
+    const perfect = jump >= 3 && off < 0.16 && Math.abs(rel) < 0.16 && impact < 9 && !lateCatch;
+    const multiplier = r.combo.length;
+    const points = Math.round((r.points * multiplier) / 10) * 10 + (perfect ? 100 : 0);
+    if (perfect) r.perfects++;
+    r.maxCombo = Math.max(r.maxCombo, multiplier);
     r.score += points;
     r.speed = Math.min(MAX_SPEED, r.speed + Math.min(3, points / 260)); // style pays in speed
-    emit(r, 'combo', { names: r.combo, points, jump });
+    emit(r, 'combo', { names: r.combo, points, jump, multiplier, perfect });
   }
   r.combo = []; r.points = 0;
 }

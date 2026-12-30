@@ -73,11 +73,15 @@ test('each Space press in the air flips the board to the next trick', () => {
   const { ride, combo } = jump((i) => ({ ollie: i === 5 || i === 75 }));
   assert.equal(ride.crashed, null);
   assert.deepEqual(combo.names, ['Kickflip', 'Heelflip']);
-  assert.ok(ride.score > 0);
+  assert.equal(combo.multiplier, 2);
+  assert.equal(combo.perfect, true);
+  assert.equal(ride.score, (100 + 120) * 2 + 100);
+  assert.equal(ride.perfects, 1);
 });
 test('holding Space in the air grabs, and the landing does not pop again', () => {
   const { ride, combo } = jump(() => ({ ollie: true }));
   assert.ok(combo.names.includes('Kickflip') && combo.names.includes('Indy grab'), combo.names.join());
+  assert.equal(combo.perfect, false);
   for (let i = 0; i < 60; i++) step(ride, { ollie: true });
   step(ride, {});
   assert.ok(!ride.air);
