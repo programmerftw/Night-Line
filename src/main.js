@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createRide, respawn, step, DT } from './skate.js';
+import { cancelCharge, createRide, respawn, step, DT } from './skate.js';
 import { headingAt, deckAt, baseAt, gradeAt, pointAt } from './route.js';
 import { buildCity } from './city.js';
 import { createLook, guess } from './look.js';
@@ -66,6 +66,7 @@ async function boot() {
 
   function go(next) {
     const was = riding();
+    if (next === 'pause') cancelCharge(ride);
     if (next !== 'play') look.rest();
     state = next; input.clear(); ui.state(next, ride.s);
     if (riding()) { if (!was) input.capture(); } else input.release();

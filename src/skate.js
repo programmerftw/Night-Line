@@ -49,6 +49,12 @@ export function createRide() {
 }
 
 /** Put the rider at the last checkpoint: speed 0, upright, timer and score kept. */
+/** Cancel a held jump without interpreting a pause or focus loss as a release. */
+export function cancelCharge(r) {
+  r.charge = 0;
+  r.held = r.fresh = false;
+}
+
 export function respawn(r) {
   Object.assign(r, {
     s: checkpoints[r.checkpoint].spawn, t: 0, speed: 0, vy: 0, air: false, grind: false, charge: 0,

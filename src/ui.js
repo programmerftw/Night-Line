@@ -27,6 +27,7 @@ export function createUI(actions) {
   let opener = null, wake = 0, asleep = false, spaceDown = false;
   addEventListener('keydown', (e) => { if (e.code === 'Space') spaceDown = true; });
   addEventListener('keyup', (e) => { if (e.code === 'Space') spaceDown = false; });
+  addEventListener('blur', () => { spaceDown = false; });
   let settingsFrom = null;
   const open = (page, from) => { opener = from; if (page === 'settings') settingsFrom = from; body.dataset.page = page; if (page === 'settings') $('graphics').focus({ preventScroll: true }); else focus(page); };
   const back = () => {

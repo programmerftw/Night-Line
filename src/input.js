@@ -16,7 +16,10 @@ export function createInput(canvas, onKey, isRiding, onLook) {
     if (e.code === 'Escape' && !e.repeat && performance.now() - freed > 400) onKey('pause');
     if (e.code === 'KeyR' && !e.repeat) onKey('restart');
     if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) onKey('confirm');
-    if (KEYS[e.code] && isRiding()) { held[KEYS[e.code]] = true; e.preventDefault(); } // Space must not click a button mid-run
+    if (KEYS[e.code] && isRiding()) {
+      if (!e.repeat) held[KEYS[e.code]] = true;
+      e.preventDefault(); // Space must not click a button mid-run
+    }
   });
   addEventListener('keyup', (e) => { if (KEYS[e.code]) held[KEYS[e.code]] = false; });
   addEventListener('blur', () => { clear(); onKey('blur'); });

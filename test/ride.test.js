@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { headingAt, rails, railTop, segs, LENGTH, deckAt, seg, checkpoints } from '../src/route.js';
-import { createRide, step, respawn } from '../src/skate.js';
+import { cancelCharge, createRide, step, respawn } from '../src/skate.js';
 import { bot } from './bot.js';
 
 function run(control, { until = () => false, ride = createRide(), max = 200 } = {}) {
@@ -32,6 +32,15 @@ test('repeated ollies before the first push cannot generate free speed or points
   assert.deepEqual([ride.s, ride.score, ride.speed, ride.time, ride.charge], [start, 0, 0, 0, 0]);
   step(ride, { push: true });
   assert.ok(ride.time > 0 && ride.speed > 0);
+});
+test('cancelling a charged ollie on pause does not pop on resume', () => {
+  const ride = createRide();
+  for (let i = 0; i < 60; i++) step(ride, { push: true, ollie: true });
+  assert.ok(ride.charge > 0);
+  cancelCharge(ride);
+  step(ride, {});
+  assert.equal(ride.charge, 0);
+  assert.ok(!ride.air && !ride.events.some((e) => e.type === 'ollie'));
 });
 for (const [lane, tricks] of [[0, false], [1.5, false], [0, true]]) test(`full run, lane ${lane}, tricks ${tricks}`, () => {
   const { ride, seen } = run((r) => bot(r, { lane, tricks }));
