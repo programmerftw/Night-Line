@@ -42,20 +42,25 @@ export const GRINDS = [
 const grindFor = (i) => (i.brake ? (i.left ? 4 : i.right ? 5 : 3) : i.left ? 1 : i.right ? 2 : null);
 const CAUGHT = 0.8; // a flip this far along can be landed
 
-export function createRide() {
-  const r = { time: 0, started: false, checkpoint: 0, score: 0, bestJump: 0, nextTrick: 0, splits: [0], events: [] };
+export function createRide(mode = 'time') {
+  const r = {
+    mode, time: 0, started: false, checkpoint: 0, score: 0, bestJump: 0, nextTrick: 0, splits: [0], events: [],
+    perfects: 0, maxCombo: 0, retries: 0, bank: { score: 0, perfects: 0, maxCombo: 0, bestJump: 0 },
+  };
   respawn(r);
   return r;
 }
 
-/** Put the rider at the last checkpoint: speed 0, upright, timer and score kept. */
 /** Cancel a held jump without interpreting a pause or focus loss as a release. */
 export function cancelCharge(r) {
   r.charge = 0;
   r.held = r.fresh = false;
 }
 
+/** The timer keeps running across retries. In Trick Attack a section can only score once. */
 export function respawn(r) {
+  if (r.started) r.retries++;
+  if (r.mode === 'attack') Object.assign(r, r.bank);
   Object.assign(r, {
     s: checkpoints[r.checkpoint].spawn, t: 0, speed: 0, vy: 0, air: false, grind: false, charge: 0,
     crashed: null, finished: false, pushing: false, tucked: false, sliding: false, steer: 0, edge: 0, coyote: 0,
@@ -155,7 +160,11 @@ export function step(r, input, dt = DT) {
   if (r.crashed) return;
 
   const next = checkpoints[r.checkpoint + 1];
-  if (next && r.s >= next.s && !r.air) { r.checkpoint++; r.splits[r.checkpoint] = r.time; emit(r, 'checkpoint', r.checkpoint); }
+  if (next && r.s >= next.s && !r.air) {
+    r.checkpoint++; r.splits[r.checkpoint] = r.time;
+    r.bank = { score: r.score, perfects: r.perfects, maxCombo: r.maxCombo, bestJump: r.bestJump };
+    emit(r, 'checkpoint', r.checkpoint);
+  }
   if (!r.finished && r.s >= FINISH_S && r.speed > 1) { r.finished = true; emit(r, 'finish'); }
 }
 

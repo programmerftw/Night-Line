@@ -42,6 +42,17 @@ test('cancelling a charged ollie on pause does not pop on resume', () => {
   assert.equal(ride.charge, 0);
   assert.ok(!ride.air && !ride.events.some((e) => e.type === 'ollie'));
 });
+test('Trick Attack restores banked points and stats, not the section just replayed', () => {
+  const ride = createRide('attack');
+  run((r) => bot(r, { tricks: true }), { ride, until: (r) => r.checkpoint === 1 });
+  assert.ok(ride.checkpoint === 1 && ride.score > 0);
+  const saved = [ride.score, ride.perfects, ride.maxCombo, ride.bestJump];
+  ride.score += 500; ride.perfects++; ride.maxCombo++; ride.bestJump++;
+  respawn(ride);
+  assert.deepEqual([ride.score, ride.perfects, ride.maxCombo, ride.bestJump], saved);
+  assert.equal(ride.retries, 1);
+  assert.equal(ride.mode, 'attack');
+});
 for (const [lane, tricks] of [[0, false], [1.5, false], [0, true]]) test(`full run, lane ${lane}, tricks ${tricks}`, () => {
   const { ride, seen } = run((r) => bot(r, { lane, tricks }));
   console.log('time', ride.time.toFixed(1), 'score', ride.score, seen.map((e) => `${e.type}@${e.tag}`).join(' '));
