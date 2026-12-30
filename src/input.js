@@ -7,7 +7,7 @@ const SWIPE = 0.9; // a two-finger swipe counts a little less than the same mous
  */
 export function createInput(canvas, onKey, isRiding, onLook) {
   const held = { push: false, brake: false, left: false, right: false, ollie: false }, pad = { ...held };
-  let buttons = [], pads = false, stale = true; // stale: A is still down from choosing something in a menu, so it is not a jump
+  let buttons = [], activePad = null, stale = true; // Ignore A until released after a menu choice.
   let freed = 0;
   const clear = () => { for (const k in held) held[k] = pad[k] = false; stale = true; };
   addEventListener('keydown', (e) => {
@@ -35,11 +35,35 @@ export function createInput(canvas, onKey, isRiding, onLook) {
     if (!e.ctrlKey) onLook(e.deltaX * SWIPE, e.deltaY * SWIPE);
   }, { passive: false });
   const PAD = { 0: 'confirm', 3: 'restart', 9: 'pause' }, WALK = { 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
-  addEventListener('gamepadconnected', () => { pads = true; document.body.dataset.pad = ''; });
+  // An embedded game can be denied gamepad access. Keep keyboard play available.
+  let canPoll = !!navigator.getGamepads;
+  function disconnect() {
+    activePad = null;
+    buttons = [];
+    stale = true;
+    for (const k in pad) pad[k] = false;
+    delete document.body.dataset.pad;
+    if (isRiding()) onKey('blur');
+  }
+  addEventListener('gamepaddisconnected', (e) => { if (e.gamepad.index === activePad) disconnect(); });
   /** Read a gamepad, if there is one. Triggers push and brake, left stick steers, right stick looks, A jumps. */
   function poll(dt) {
-    const g = pads && navigator.getGamepads().find((p) => p?.connected && p.mapping === 'standard');
-    if (!g) return;
+    if (!canPoll) return;
+    let pads;
+    try { pads = navigator.getGamepads(); } catch {
+      canPoll = false;
+      if (activePad !== null) disconnect();
+      return;
+    }
+    const g = activePad === null ? pads?.find((p) => p?.connected && p.mapping === 'standard') : pads?.[activePad];
+    if (!g?.connected) {
+      if (activePad !== null) disconnect();
+      return;
+    }
+    if (activePad === null) {
+      activePad = g.index;
+      document.body.dataset.pad = '';
+    }
     const on = (i) => g.buttons[i]?.pressed || g.buttons[i]?.value > 0.35, x = g.axes[0] ?? 0;
     if (!on(0)) stale = false;
     Object.assign(pad, { push: on(7), brake: on(6), ollie: on(0) && !stale, left: x < -0.35 || on(14), right: x > 0.35 || on(15) });
@@ -55,7 +79,7 @@ export function createInput(canvas, onKey, isRiding, onLook) {
     });
     buttons = g.buttons.map((b) => b.pressed);
   }
-  const rumble = (strong, ms) => { if (pads) for (const g of navigator.getGamepads()) g?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: Math.min(1, strong), weakMagnitude: Math.min(1, strong * 0.6) })?.catch?.(() => {}); };
+  const rumble = (strong, ms) => { if (activePad !== null) navigator.getGamepads()[activePad]?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: Math.min(1, strong), weakMagnitude: Math.min(1, strong * 0.6) })?.catch?.(() => {}); };
   /** Keyboard and gamepad together. */
   const read = () => { const all = {}; for (const k in held) all[k] = held[k] || pad[k]; return all; };
   return { held, read, poll, rumble, clear, capture, release: () => document.exitPointerLock?.() };

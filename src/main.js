@@ -151,7 +151,9 @@ async function boot() {
       ghost.update(ride, settings.ghost && state === 'play');
       if (state === 'play' || state === 'crash') {
         ui.hud(ride);
-        ui.prompt(state === 'crash' ? 'R to last checkpoint' : !ride.started ? 'Hold W to push' : HINTS.find(([a, b]) => ride.s > a && ride.s < b)?.[2] ?? '');
+        const pad = 'pad' in document.body.dataset;
+        const hint = HINTS.find(([a, b]) => ride.s > a && ride.s < b)?.[2] ?? '';
+        ui.prompt(state === 'crash' ? `${pad ? 'Y' : 'R'} to last checkpoint` : !ride.started ? `Hold ${pad ? 'RT' : 'W'} to push` : hint);
       }
     }
     look.render();
