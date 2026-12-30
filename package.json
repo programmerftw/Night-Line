@@ -1,0 +1,23 @@
+{
+  "name": "night-line",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "jolt-physics": "^1.1.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  },
+  "description": "Night Line: a downhill skate run through a rainy neon city, in the browser.",
+  "engines": {
+    "node": ">=20.19"
+  }
+}
