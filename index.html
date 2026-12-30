@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Night Line: a downhill skate run through a rainy neon city</title>
+  <meta name="description" content="Ride one long hill from the plaza to the harbor. Ollie the gaps, grind the ledges, race your own ghost. Free, in your browser.">
+  <meta name="theme-color" content="#0d1018">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Night Line">
+  <meta property="og:description" content="A downhill skate run through a rainy neon city. Free, in your browser.">
+  <meta property="og:image" content="cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-state="loading">
+  <canvas id="view" aria-label="Night Line game view"></canvas>
+  <div id="shade"></div>
+
+  <div id="hud">
+    <div id="time" class="figure"></div>
+    <p id="score"></p>
+    <div class="route" id="progress" aria-hidden="true"></div>
+    <div id="speed-read"><span id="speed" class="figure"></span><small>km/h</small></div>
+    <p id="flash" role="status"></p>
+    <div id="combo" role="status"><b id="combo-names"></b><span id="combo-points"></span></div>
+    <p id="prompt" role="status"></p>
+  </div>
+
+  <main>
+    <section id="menu" class="panel">
+      <h1>Night Line</h1>
+      <nav class="line" aria-label="Main menu">
+        <button data-do="play">Play</button>
+        <button data-do="open" data-page="how">How to ride</button>
+        <button data-do="open" data-page="settings">Settings</button>
+      </nav>
+      <p id="menu-best"></p>
+      <footer>Made with <span role="img" aria-label="love">❤️</span> by Ujjwal Balaji</footer>
+    </section>
+
+    <section id="pause" class="panel" aria-label="Paused">
+      <h2>Paused</h2>
+      <div class="route" id="here"></div>
+      <nav class="line" aria-label="Pause menu">
+        <button data-do="resume">Resume</button>
+        <button data-do="restart-run">Restart run</button>
+        <button data-do="open" data-page="how">How to ride</button>
+        <button data-do="open" data-page="settings">Settings</button>
+        <button data-do="menu">Main menu</button>
+      </nav>
+    </section>
+
+    <section id="finish" class="panel" aria-label="Run finished">
+      <h2 id="finish-title"></h2>
+      <p id="finish-time"></p>
+      <div class="route" id="splits"></div>
+      <dl class="stats">
+        <div><dt>Best time</dt><dd id="finish-best"></dd></div>
+        <div><dt>Trick points</dt><dd id="finish-score"></dd></div>
+        <div><dt>Longest jump</dt><dd id="finish-jump"></dd></div>
+      </dl>
+      <nav class="line"><button data-do="play">Ride again</button><button data-do="share">Share</button><button data-do="menu">Main menu</button></nav>
+    </section>
+
+    <section id="how" class="panel page scrolls" aria-label="How to ride">
+      <h2>How to ride</h2>
+      <div class="guide">
+        <div><h3>On the road</h3><dl>
+          <dt><kbd>W</kbd></dt><dd>Push, then tuck for speed</dd>
+          <dt><kbd>S</kbd></dt><dd>Powerslide to brake</dd>
+          <dt><kbd>A</kbd><kbd>D</kbd></dt><dd>Carve left and right</dd>
+          <dt><kbd>Space</kbd></dt><dd>Hold, let go to jump</dd>
+        </dl></div>
+        <div><h3>In the air</h3><dl>
+          <dt><kbd>Space</kbd></dt><dd>Tap to flip, hold to grab</dd>
+          <dt><kbd>A</kbd><kbd>D</kbd></dt><dd>Spin</dd>
+        </dl><h3>Any time</h3><dl>
+          <dt>Mouse</dt><dd>Look around, or swipe with two fingers</dd>
+          <dt><kbd>R</kbd></dt><dd>Back to the last checkpoint</dd>
+          <dt><kbd>F</kbd></dt><dd>Full screen</dd>
+          <dt><kbd>Esc</kbd></dt><dd>Pause</dd>
+        </dl></div>
+        <div><h3>On a rail or ledge</h3><dl>
+          <dt><kbd>A</kbd></dt><dd>Boardslide</dd>
+          <dt><kbd>D</kbd></dt><dd>Noseslide</dd>
+          <dt><kbd>S</kbd></dt><dd>5-0 grind</dd>
+          <dt><kbd>S</kbd><kbd>A</kbd></dt><dd>Smith grind</dd>
+          <dt><kbd>S</kbd><kbd>D</kbd></dt><dd>Crooked grind</dd>
+        </dl></div>
+      </div>
+      <p>Finish a flip before you land. Landed tricks give you speed. The right side of the road is open, so don't ride off it. A gamepad works too: triggers push and brake, A jumps, the right stick looks.</p>
+      <nav class="line"><button data-do="back">Back</button></nav>
+    </section>
+
+    <section id="settings" class="panel page scrolls" aria-label="Settings">
+      <h2>Settings</h2>
+      <form class="options">
+        <label for="graphics">Graphics</label>
+        <select id="graphics" name="graphics"><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select>
+        <label for="look">Look speed</label><input id="look" name="look" type="range" min="0.3" max="2.5" step="0.1">
+        <label for="music">Music</label><input id="music" name="music" type="range" min="0" max="1" step="0.05">
+        <label for="volume">Sound effects</label><input id="volume" name="volume" type="range" min="0" max="1" step="0.05">
+        <label for="invert">Invert vertical look</label><input id="invert" name="invert" type="checkbox">
+        <label for="ghost">Ghost of your best run</label><input id="ghost" name="ghost" type="checkbox">
+        <label for="shake">Camera shake</label><input id="shake" name="shake" type="checkbox">
+      </form>
+      <p id="graphics-note"></p>
+      <nav class="line"><button data-do="back">Back</button><button data-do="full">Full screen</button><button data-do="open" data-page="credits">Credits</button></nav>
+    </section>
+
+    <section id="credits" class="panel page scrolls" aria-label="Credits">
+      <h2>Credits</h2>
+      <dl class="credits">
+        <dt>Rider and motion capture</dt><dd>Microsoft Rocketbox (MIT)</dd>
+        <dt>Building kit and materials</dt><dd>Poly Haven (CC0)</dd>
+        <dt>Music</dt><dd>"Drum and bass" by bertsz and "Synthwave House Loop" by Fupi, from OpenGameArt (CC0)</dd>
+        <dt>Lettering</dt><dd>Barlow by Jeremy Tribby (OFL)</dd>
+        <dt>Engine</dt><dd>three.js and Jolt Physics (MIT)</dd>
+      </dl>
+      <nav class="line"><button data-do="back">Back</button></nav>
+    </section>
+
+    <p id="touch">Night Line needs a keyboard or a gamepad. Open it on a computer to ride.</p>
+    <p id="loading">Loading</p>
+    <section id="broken" class="panel" role="alert"><h2>The game could not load</h2><p>Reload the page to try again.</p></section>
+    <section id="message" class="panel" role="alert"><h2>Night Line needs WebGL 2</h2><p>Update your browser or turn on hardware acceleration, then reload.</p></section>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
