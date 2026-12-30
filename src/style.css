@@ -22,7 +22,7 @@ h2 { font-size: clamp(3rem, 7vw, 6rem); font-weight: 800; line-height: .9; lette
 
 .panel { display: none; position: fixed; inset: 0; padding: 2.5rem var(--edge) 9.5rem; }
 body:not([data-page])[data-state=menu] #menu, body:not([data-page])[data-state=pause] #pause, body:not([data-page])[data-state=finish] #finish,
-[data-state=message] #message, [data-state=broken] #broken, [data-page=how] #how, [data-page=settings] #settings, [data-page=credits] #credits { display: block; }
+[data-state=message] #message, [data-state=broken] #broken, [data-page=how] #how, [data-page=settings] #settings, [data-page=credits] #credits, [data-page=achievements] #achievements { display: block; }
 .page { overflow: auto; }
 
 /* The menu is a transit line: every choice is a stop on it */
@@ -36,7 +36,10 @@ button:hover, button:focus-visible { color: #fff; outline: none; }
 button:focus-visible::after, button:hover::after { background: #fff; transform: scale(1.18); }
 nav:hover button:focus-visible:not(:hover) { color: var(--soft); }
 nav:hover button:focus-visible:not(:hover)::after { background: rgb(var(--night)); transform: none; }
-#menu-best { position: fixed; right: var(--edge); bottom: 5.5rem; font-size: 1.15rem; color: var(--soft); }
+#menu nav, #settings nav, #pause nav { gap: clamp(.9rem, 3vw, 4rem); }
+#menu button, #settings button, #pause button { font-size: clamp(1.05rem, 2.1vw, 1.75rem); }
+#menu button:nth-child(-n+2), #settings button:first-child, #pause button:first-child { font-size: clamp(1.5rem, 3.6vw, 3.6rem); font-weight: 800; }
+#menu-best { position: fixed; left: var(--edge); bottom: 1.05rem; font: 500 1.1rem/1 "Barlow Condensed", sans-serif; color: var(--soft); }
 footer { position: fixed; right: var(--edge); bottom: 1.05rem; color: var(--soft); font: 500 1.1rem/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .02em; }
 footer span { display: inline-block; margin: 0 .1em; font-size: .9em; animation: beat 2.4s ease-in-out infinite; }
 @keyframes beat { 0%, 30%, 100% { transform: none; } 10% { transform: scale(1.22); } 20% { transform: scale(1.05); } }
@@ -71,6 +74,13 @@ kbd { display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.9r
 
 .credits { display: grid; grid-template-columns: auto 1fr; gap: .9rem 2.5rem; max-width: 62rem; margin-top: 2rem; font-size: 1.15rem; }
 .credits dt { font-weight: 500; } .credits dd { color: var(--soft); }
+#badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); max-width: 72rem; gap: 1.6rem 3rem; padding: 0; margin-top: 2rem; list-style: none; color: var(--soft); }
+#badges li { border-top: 2px solid var(--hair); padding-top: .6rem; }
+#badges h3 { font-size: 1.65rem; font-weight: 600; }
+#badges .earned { border-color: var(--amber); color: var(--ink); }
+#badges .earned h3, #unlocks { color: var(--amber); }
+#unlocks { margin-top: 1rem; font: 600 1.35rem/1.2 "Barlow Condensed", sans-serif; }
+#finish-time + [hidden] + .stats { margin-top: 2rem; }
 #touch { display: none; position: fixed; inset: 0; padding: 2rem var(--edge); place-content: center; font-size: 1.4rem; background: rgba(var(--night), .9); z-index: 2; }
 @media (hover: none) and (pointer: coarse) { body:not([data-pad]) #touch { display: grid; } }
 

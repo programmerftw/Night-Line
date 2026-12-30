@@ -1,8 +1,10 @@
 import { FINISH_S, checkpoints } from './route.js';
 import { CHARGE_MAX } from './skate.js';
+import { ACHIEVEMENTS, evaluateRun } from './results.js';
 
 const $ = (id) => document.getElementById(id);
 const BEST = 'nightline.best', SPLITS = 'nightline.splits', SETTINGS = 'nightline.settings';
+const HIGH = 'nightline.trickBest', BADGES = 'nightline.achievements';
 const CRASHES = {
   wall: ['Wall hit', 'Ease out of the turn before the wall.'],
   gap: ['Missed the gap', 'Build speed, charge your ollie and release at the lip.'],
@@ -32,15 +34,37 @@ const canShare = 'share' in navigator && /android|iphone|ipad|mac os/i.test(navi
 
 export function createUI(actions) {
   const body = document.body, set = (el, v) => { if (el.textContent !== v) el.textContent = v; };
-  const best = () => { const v = parseFloat(load(BEST)); return v > 0 ? v : null; };
+  const best = (key) => {
+    const v = parseFloat(load(key));
+    return Number.isFinite(v) && (v > 0 || (key === HIGH && v === 0)) ? v : null;
+  };
+  const saved = parse(load(BADGES));
+  const unlocked = ACHIEVEMENTS.filter((a) => Array.isArray(saved) && saved.includes(a.id)).map((a) => a.id);
   const charge = $('charge'), fill = charge.querySelector('i');
+  function showBadges() {
+    set($('earned-count'), `${unlocked.length} of ${ACHIEVEMENTS.length} unlocked · Finish a run to earn achievements.`);
+    $('badges').replaceChildren(...ACHIEVEMENTS.map(({ id, name, goal }) => {
+      const row = document.createElement('li'), title = document.createElement('h3');
+      const done = unlocked.includes(id);
+      row.classList.toggle('earned', done);
+      title.textContent = `${name} · ${done ? 'Unlocked' : 'Locked'}`;
+      row.append(title, goal);
+      return row;
+    }));
+  }
   const focus = (id) => $(id)?.querySelector('button')?.focus({ preventScroll: true });
   let opener = null, wake = 0, asleep = false, spaceDown = false;
   addEventListener('keydown', (e) => { if (e.code === 'Space') spaceDown = true; });
   addEventListener('keyup', (e) => { if (e.code === 'Space') spaceDown = false; });
   addEventListener('blur', () => { spaceDown = false; });
   let settingsFrom = null;
-  const open = (page, from) => { opener = from; if (page === 'settings') settingsFrom = from; body.dataset.page = page; if (page === 'settings') $('graphics').focus({ preventScroll: true }); else focus(page); };
+  const open = (page, from) => {
+    opener = from;
+    if (page === 'settings') settingsFrom = from;
+    if (page === 'achievements') showBadges();
+    body.dataset.page = page;
+    if (page === 'settings') $('graphics').focus({ preventScroll: true }); else focus(page);
+  };
   const back = () => {
     if (body.dataset.page === 'credits') { const from = opener; open('settings', settingsFrom); from?.focus({ preventScroll: true }); return; }
     delete body.dataset.page; opener?.focus({ preventScroll: true }); };
@@ -107,7 +131,10 @@ export function createUI(actions) {
     state(name, s = 0) {
       body.dataset.state = name; delete body.dataset.page; opener = null;
       document.activeElement?.blur(); clearTimeout(wake); asleep = false;
-      if (name === 'menu') { const b = best(); set($('menu-best'), b ? `Best run ${formatTime(b)}` : ''); }
+      if (name === 'menu') {
+        const time = best(BEST), score = best(HIGH);
+        set($('menu-best'), [time && `Best time ${formatTime(time)}`, score != null && `Top score ${points(score)}`].filter(Boolean).join(' · '));
+      }
       if (name === 'play' || name === 'crash') {
         $('flash').classList.remove('on');
         $('combo').classList.remove('on');
@@ -119,7 +146,11 @@ export function createUI(actions) {
       if (name === 'finish') { asleep = true; wake = setTimeout(rouse, 900); } else focus(name);
     },
     hud(r) {
-      set($('time'), formatTime(r.time)); set($('speed'), String(Math.round(r.speed * 3.6))); set($('score'), r.score ? r.score.toLocaleString('en') : '');
+      const attack = r.mode === 'attack';
+      set($('time'), attack ? `${points(r.score)} pts` : formatTime(r.time));
+      set($('speed'), String(Math.round(r.speed * 3.6)));
+      const chain = r.combo.length > 1 && !r.crashed ? `×${r.combo.length} combo` : '';
+      set($('score'), chain || (attack ? `Trick Attack · ${formatTime(r.time)}` : r.score ? points(r.score) : ''));
       charge.hidden = !r.charge || !!r.crashed;
       if (!charge.hidden) {
         fill.style.transform = `scaleX(${r.charge / CHARGE_MAX})`;
@@ -136,7 +167,9 @@ export function createUI(actions) {
     },
     flash(text) { const f = $('flash'); f.textContent = text; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); },
     /** Time at a stop, compared with the best run. */
-    split(i, time) {
+    split(i, ride) {
+      if (ride.mode === 'attack') return this.flash(`${checkpoints[i].name} · ${points(ride.score)} banked`);
+      const time = ride.time;
       const old = parse(load(SPLITS))[i];
       this.flash(old ? `${checkpoints[i].name}  ${time <= old ? '-' : '+'}${Math.abs(time - old).toFixed(1)}` : checkpoints[i].name);
     },
@@ -147,15 +180,36 @@ export function createUI(actions) {
       $('combo-points').textContent = [multiplier > 1 && `×${multiplier}`, `+${points(total)}`, perfect && 'Perfect landing', jump > 3 && `${Math.round(jump)} m`].filter(Boolean).join(' · ');
       el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     },
-    finish({ time, score, bestJump, splits }) {
-      const old = best(), record = !old || time < old, before = parse(load(SPLITS)), all = [...splits, time];
-      set($('finish-title'), record && old ? `${RANKS.find(([t]) => time < t)[1]}, new best` : RANKS.find(([t]) => time < t)[1]);
-      set($('finish-time'), formatTime(time));
-      route($('splits'), FINISH_S, (_, i) => (i ? { value: all[i] ? formatTime(all[i]) : '', tone: before[i] && all[i] ? (all[i] <= before[i] ? 'up' : 'down') : '' } : {}));
-      set($('finish-best'), formatTime(record ? time : old)); set($('finish-score'), score.toLocaleString('en')); set($('finish-jump'), `${Math.round(bestJump)} m`);
-      result = `I rode Night Line in ${formatTime(time)} (${RANKS.find(([t]) => time < t)[1].toLowerCase()}) with ${score.toLocaleString('en')} trick points. Beat that.`;
-      if (record) { save(BEST, String(time)); save(SPLITS, JSON.stringify(all)); }
-      return record;
+    finish(ride) {
+      const { time, score, bestJump, splits, perfects } = ride;
+      const attack = ride.mode === 'attack', key = attack ? HIGH : BEST, old = best(key);
+      const { record, best: pb, earned } = evaluateRun(ride, old, unlocked);
+      const title = attack ? 'Trick Attack' : RANKS.find(([t]) => time < t)[1];
+      set($('finish-title'), record && old != null ? `${title}, new best` : title);
+      set($('finish-time'), attack ? points(score) : formatTime(time));
+      $('splits').hidden = attack;
+      const all = [...splits, time];
+      if (!attack) {
+        const before = parse(load(SPLITS));
+        route($('splits'), FINISH_S, (_, i) => (i ? { value: all[i] ? formatTime(all[i]) : '', tone: before[i] && all[i] ? (all[i] <= before[i] ? 'up' : 'down') : '' } : {}));
+      }
+      set($('best-label'), attack ? 'High score' : 'Best time');
+      set($('finish-best'), attack ? points(pb) : formatTime(pb));
+      set($('score-label'), attack ? 'Run time' : 'Trick points');
+      set($('finish-score'), attack ? formatTime(time) : points(score));
+      set($('finish-jump'), `${Math.round(bestJump)} m`);
+      set($('finish-perfect'), String(perfects));
+      set($('unlocks'), earned.length ? `Unlocked: ${earned.map((a) => a.name).join(' · ')}` : '');
+      if (earned.length) {
+        unlocked.push(...earned.map((a) => a.id));
+        save(BADGES, JSON.stringify(unlocked));
+      }
+      result = `Night Line · ${title} · ${formatTime(time)} · ${points(score)} points. Beat that.`;
+      if (record) {
+        save(key, String(pb));
+        if (!attack) save(SPLITS, JSON.stringify(all));
+      }
+      return record && !attack;
     },
   };
 }

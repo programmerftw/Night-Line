@@ -53,7 +53,7 @@ async function boot() {
   const keep = (o) => { o.x = ride.x; o.y = ride.y; o.z = ride.z; o.heading = ride.heading; };
 
   const ui = createUI({
-    play: startRun, 'restart-run': startRun,
+    play: () => startRun('time'), attack: () => startRun('attack'), 'restart-run': () => startRun(),
     resume() { go(resumeTo); audio.mute(false); },
     menu() { ride = createRide(); place(); go('menu'); audio.mute(false); audio.play('menu'); },
     setting(name, persisted) {
@@ -86,10 +86,11 @@ async function boot() {
     crash?.dispose(); crash = null; acc = 0; look.rest();
     keep(from); keep(view); rider.reset(); rider.update(DT, ride, view); chase.snap(ride, view);
   }
-  function startRun() {
+  function startRun(mode = ride.mode) {
     audio.start(); audio.mute(false);
-    audio.play('ride', true); ghost.start();
-    ride = createRide(); place(); go('play'); ui.hud(ride);
+    audio.play('ride', true);
+    if (mode === 'time') ghost.start();
+    ride = createRide(mode); place(); go('play'); ui.hud(ride);
   }
   function onKey(key) {
     if (key === 'restart' && state === 'finish') return startRun();
@@ -110,7 +111,7 @@ async function boot() {
     if (type === 'land') input.rumble(v / 9, 90);
     if (type === 'crash') input.rumble(1, 280);
     if (type === 'grind') sparks.emit(ride, ride.heading, ride.speed, 24);
-    if (type === 'checkpoint') ui.split(v, ride.time);
+    if (type === 'checkpoint') ui.split(v, ride);
     if (type === 'combo') ui.combo(v);
     if (type === 'finish') { if (ui.finish(ride)) ghost.keep(); go('finish'); audio.play('menu'); }
     if (type === 'crash') {
@@ -161,7 +162,7 @@ async function boot() {
       pointAt(ride.s, 0, deckAt(ride.s) ?? baseAt(ride.s), ground);
       normal.set(0, 1, 0).applyEuler(tilt.set(Math.atan(gradeAt(ride.s)), headingAt(ride.s), 0));
       look.update(dt, ride.s, focus, ground, normal, state === 'play' ? ride.speed : 0, state === 'menu' || chase.facing() > 0.9);
-      ghost.update(ride, settings.ghost && state === 'play');
+      if (ride.mode === 'time') ghost.update(ride, settings.ghost && state === 'play');
       if (state === 'play' || state === 'crash') {
         ui.hud(ride);
         const pad = 'pad' in document.body.dataset;

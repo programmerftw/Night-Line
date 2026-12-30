@@ -36,8 +36,10 @@
     <section id="menu" class="panel">
       <h1>Night Line</h1>
       <nav class="line" aria-label="Main menu">
-        <button data-do="play">Play</button>
+        <button data-do="play">Time Trial</button>
+        <button data-do="attack">Trick Attack</button>
         <button data-do="open" data-page="how">How to ride</button>
+        <button data-do="open" data-page="achievements">Achievements</button>
         <button data-do="open" data-page="settings">Settings</button>
       </nav>
       <p id="menu-best"></p>
@@ -61,15 +63,25 @@
       <p id="finish-time"></p>
       <div class="route" id="splits"></div>
       <dl class="stats">
-        <div><dt>Best time</dt><dd id="finish-best"></dd></div>
-        <div><dt>Trick points</dt><dd id="finish-score"></dd></div>
+        <div><dt id="best-label">Best time</dt><dd id="finish-best"></dd></div>
+        <div><dt id="score-label">Trick points</dt><dd id="finish-score"></dd></div>
         <div><dt>Longest jump</dt><dd id="finish-jump"></dd></div>
+        <div><dt>Perfect landings</dt><dd id="finish-perfect"></dd></div>
       </dl>
-      <nav class="line"><button data-do="play">Ride again</button><button data-do="share">Share</button><button data-do="menu">Main menu</button></nav>
+      <p id="unlocks" role="status"></p>
+      <nav class="line"><button data-do="restart-run">Ride again</button><button data-do="share">Share</button><button data-do="menu">Main menu</button></nav>
+    </section>
+
+    <section id="achievements" class="panel page scrolls" aria-label="Achievements">
+      <h2>Achievements</h2>
+      <p id="earned-count"></p>
+      <ul id="badges"></ul>
+      <nav class="line"><button data-do="back">Back</button></nav>
     </section>
 
     <section id="how" class="panel page scrolls" aria-label="How to ride">
       <h2>How to ride</h2>
+      <p>Time Trial: beat your fastest descent. Trick Attack: finish with the most points. In Trick Attack, a reset takes your score back to the last checkpoint.</p>
       <div class="guide">
         <div><h3>On the road</h3><dl>
           <dt><kbd>W</kbd></dt><dd>Push, then tuck for speed</dd>
