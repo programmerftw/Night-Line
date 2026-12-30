@@ -1,0 +1,1 @@
+motion.bin holds motion-capture clips from Microsoft Rocketbox (MIT, see rider-LICENSE.txt), resampled to 20 frames per second.
