@@ -23,7 +23,7 @@ h2 { font-size: clamp(3rem, 7vw, 6rem); font-weight: 800; line-height: .9; lette
 .panel { display: none; position: fixed; inset: 0; padding: 2.5rem var(--edge) 9.5rem; }
 body:not([data-page])[data-state=menu] #menu, body:not([data-page])[data-state=pause] #pause, body:not([data-page])[data-state=finish] #finish,
 [data-state=message] #message, [data-state=broken] #broken, [data-page=how] #how, [data-page=settings] #settings, [data-page=credits] #credits, [data-page=achievements] #achievements { display: block; }
-.page { overflow: auto; }
+.page, #finish { bottom: 9.5rem; padding-bottom: 1rem; overflow: auto; }
 
 /* The menu is a transit line: every choice is a stop on it */
 nav.line { position: fixed; left: var(--edge); right: var(--edge); bottom: 3.2rem; display: flex; align-items: flex-end; gap: clamp(1.5rem, 4.5vw, 5rem); padding-bottom: 2.1rem; }
@@ -118,10 +118,36 @@ kbd { display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.9r
 #loading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--amber); transform-origin: left; transform: scaleX(var(--done, 0)); transition: transform .5s ease-out; }
 [data-state=loading] #loading { display: block; }
 @media (max-width: 760px) { nav.line { gap: 1.3rem; } nav.line button:first-child { font-size: 2.6rem; } button { font-size: 1.3rem; } #menu-best { bottom: auto; top: 1.5rem; } .options { grid-template-columns: 1fr; gap: .5rem; } }
-@media (max-height: 640px) { .panel { padding-top: 1.2rem; } h2 { font-size: 2.6rem; } .credits { display: grid; grid-template-columns: auto 1fr; gap: .9rem 2.5rem; max-width: 62rem; margin-top: 2rem; font-size: 1.15rem; }
-.credits dt { font-weight: 500; } .credits dd { color: var(--soft); }
-#touch { display: none; position: fixed; inset: 0; padding: 2rem var(--edge); place-content: center; font-size: 1.4rem; background: rgba(var(--night), .9); z-index: 2; }
-@media (hover: none) and (pointer: coarse) { body:not([data-pad]) #touch { display: grid; } }
-
-#finish-time { font-size: 4.5rem; } #here, #splits { margin-bottom: 4.6rem; } }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation-duration: .01s !important; animation-iteration-count: 1 !important; } #flash.on, #combo.on { animation: none; opacity: 1; } }
+@media (max-width: 1120px) {
+  #finish #splits { width: 100%; }
+  #here b, #splits b { font-size: .95rem; }
+  #splits b small { font-size: 1.15rem; }
+}
+@media (max-height: 640px) {
+  .panel { padding-top: 1.2rem; }
+  h2 { font-size: 2.6rem; }
+  #finish-time { font-size: 4.5rem; }
+  #here, #finish #splits { margin: 1.4rem 0 4.6rem; }
+  .stats { gap: .6rem 1.7rem; }
+  .stats dd { font-size: 1.55rem; }
+  #unlocks { margin-top: .6rem; font-size: 1.1rem; }
+  #finish nav button:first-child { font-size: 2.6rem; }
+  #finish { bottom: 8.1rem; }
+  #flash { top: 3.4rem; font-size: 1.7rem; }
+  #combo { top: 24%; }
+  #combo b { font-size: 1.9rem; }
+  #combo span, #prompt { font-size: 1.5rem; }
+  #speed { font-size: 3rem; }
+}
+@media (max-width: 680px) {
+  #menu nav, #pause nav, #settings nav, #finish nav { flex-direction: column; align-items: flex-start; gap: .65rem; }
+  nav.line button::after { display: none; }
+  nav.line button:focus-visible { color: var(--amber); text-decoration: underline; }
+  #settings, #finish { bottom: 16rem; }
+  #settings nav, #finish nav { background: rgb(var(--night)); }
+  #menu-best { top: 1rem; bottom: auto; }
+  #prompt { font-size: 1.3rem; bottom: 15%; }
+  #speed { font-size: 2rem; }
+}
+@keyframes still-flash { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation-duration: .01s !important; animation-iteration-count: 1 !important; } #flash.on, #combo.on { animation: still-flash 1.8s linear !important; } }

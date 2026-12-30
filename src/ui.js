@@ -130,6 +130,7 @@ export function createUI(actions) {
     },
     state(name, s = 0) {
       body.dataset.state = name; delete body.dataset.page; opener = null;
+      if (name === 'finish') $('finish').scrollTop = 0;
       document.activeElement?.blur(); clearTimeout(wake); asleep = false;
       if (name === 'menu') {
         const time = best(BEST), score = best(HIGH);
