@@ -26,6 +26,13 @@ test('holding only W reaches the first stairs on the road', () => {
   const { ride } = run(() => ({ push: true }), { until: (r) => r.s > seg('stairs1').s0 + 5 });
   assert.equal(ride.crashed, null);
 });
+test('repeated ollies before the first push cannot generate free speed or points', () => {
+  const ride = createRide(), start = ride.s;
+  for (let i = 0; i < 3600; i++) step(ride, { ollie: i % 250 < 52 || i % 250 === 60 || i % 250 === 115 });
+  assert.deepEqual([ride.s, ride.score, ride.speed, ride.time, ride.charge], [start, 0, 0, 0, 0]);
+  step(ride, { push: true });
+  assert.ok(ride.time > 0 && ride.speed > 0);
+});
 for (const [lane, tricks] of [[0, false], [1.5, false], [0, true]]) test(`full run, lane ${lane}, tricks ${tricks}`, () => {
   const { ride, seen } = run((r) => bot(r, { lane, tricks }));
   console.log('time', ride.time.toFixed(1), 'score', ride.score, seen.map((e) => `${e.type}@${e.tag}`).join(' '));

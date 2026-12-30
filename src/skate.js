@@ -73,7 +73,8 @@ function launch(r, vy, popped = false) {
 /** Advance one fixed step. input: { push, brake, left, right, ollie } */
 export function step(r, input, dt = DT) {
   if (r.crashed) return;
-  if (input.push && !r.started) r.started = true;
+  if (!r.started && !input.push) return;
+  r.started = true;
   if (r.started && !r.finished) r.time += dt;
 
   r.steer = (input.left ? 1 : 0) - (input.right ? 1 : 0);
