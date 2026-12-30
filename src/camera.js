@@ -84,11 +84,16 @@ export function createChase(camera, settings) {
       camera.position.x += Math.sin(time * 83) * buzz;
       lookAround(dt, r, view);
     },
+    impactSpeed(seconds) {
+      return steady() ? 1 : 0.35 + 0.65 * THREE.MathUtils.smoothstep(seconds, 0.3, 0.85);
+    },
     crash(dt, hips, heading) {
       if (crash < 0) { crash = 0; back.set(Math.sin(heading), 0, Math.cos(heading)); hipsAt.copy(hips); roll = 0; }
       crash += dt;
       if (crash < FOLLOW_CRASH) hipsAt.copy(hips);
-      want.copy(hipsAt).addScaledVector(back, CRASH_BACK * 0.94); want.y += 2.2;
+      const pullback = steady() ? 1 : THREE.MathUtils.smoothstep(crash, 0, 0.9);
+      want.copy(hipsAt).addScaledVector(back, THREE.MathUtils.lerp(BACK + 0.6, CRASH_BACK * 0.94, pullback));
+      want.y += 2.2;
       pos.lerp(want, 1 - Math.exp(-4 * dt)); look.lerp(hipsAt, 1 - Math.exp(-8 * dt));
       fov(FOV, dt); apply();
     },

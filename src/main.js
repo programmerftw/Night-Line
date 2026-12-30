@@ -117,7 +117,7 @@ async function boot() {
       sparks.emit(ride, ride.heading, ride.speed, 40, 4); chase.bump(0.1);
       rider.update(0, ride, ride);
       crash = startCrash(rider, ride);
-      state = 'crash'; crashedAt = clock; ui.state('crash');
+      state = 'crash'; crashedAt = clock; ui.crash(ride.crashed); ui.state('crash');
     }
   }
 
@@ -150,7 +150,9 @@ async function boot() {
       if (state === 'menu') chase.menu(dt, clock, view); else if (state === 'finish' && ride.speed < 5) chase.finish(dt, view, ride.stance); else chase.chase(dt, ride, view);
       focus.set(view.x, view.y, view.z);
     } else if (state === 'crash') {
-      crash.step(dt); chase.crash(dt, crash.hips, ride.heading);
+      // Slow the impact, not the camera, retry input or pause clock.
+      const scale = chase.impactSpeed(clock - crashedAt);
+      crash.step(dt * scale); chase.crash(dt, crash.hips, ride.heading);
       focus.copy(crash.hips);
     }
     if (state !== 'pause') {

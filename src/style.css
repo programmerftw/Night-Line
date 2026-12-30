@@ -16,6 +16,7 @@ h2 { font-size: clamp(3rem, 7vw, 6rem); font-weight: 800; line-height: .9; lette
 #shade { position: fixed; inset: 0; pointer-events: none; }
 [data-state=menu] #shade { background: linear-gradient(0deg, rgba(var(--night), .88), transparent 34%); }
 [data-state=pause] #shade { background: rgba(var(--night), .74); }
+[data-state=crash] #shade { background: radial-gradient(ellipse, transparent 30%, rgba(65, 15, 8, .46)), linear-gradient(0deg, rgba(var(--night), .8), transparent 45%); }
 [data-state=finish] #shade { background: linear-gradient(90deg, rgba(var(--night), .9), rgba(var(--night), .55) 60%, rgba(var(--night), .2)); }
 [data-page] #shade, [data-state=loading] #shade { background: rgba(var(--night), .93); }
 
@@ -93,6 +94,10 @@ kbd { display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.9r
 #charge i { display: block; height: 100%; transform-origin: left; background: var(--amber); }
 #charge.full i { background: #fff; box-shadow: 0 0 .8rem var(--amber); }
 #charge span { position: absolute; right: 100%; top: 50%; translate: -.65rem -50%; font: 600 1.1rem "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .09em; }
+#crash-note { display: none; position: absolute; bottom: 20%; width: 100%; text-align: center; }
+[data-state=crash] #crash-note { display: block; }
+#crash-note b { display: block; font: 800 clamp(2.2rem, 5vw, 4.5rem)/1.05 "Barlow Condensed", sans-serif; color: var(--amber); }
+#crash-note span { font-weight: 500; }
 #combo { top: 21%; padding: 0 10vw; opacity: 0; }
 #combo b { display: block; font-size: clamp(2.2rem, 4.4vw, 4rem); font-weight: 800; line-height: .95; text-wrap: balance; }
 #combo span { font-size: 2rem; font-weight: 600; color: var(--amber); }

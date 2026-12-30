@@ -3,6 +3,14 @@ import { CHARGE_MAX } from './skate.js';
 
 const $ = (id) => document.getElementById(id);
 const BEST = 'nightline.best', SPLITS = 'nightline.splits', SETTINGS = 'nightline.settings';
+const CRASHES = {
+  wall: ['Wall hit', 'Ease out of the turn before the wall.'],
+  gap: ['Missed the gap', 'Build speed, charge your ollie and release at the lip.'],
+  fall: ['Off the edge', 'Keep left of the open curb.'],
+  landing: ['Rough landing', 'Line up with the road and soften the drop.'],
+  sideways: ['Landed sideways', 'Release the spin earlier to straighten out.'],
+  bail: ['Unfinished flip', 'Start the flip sooner so you can catch the board.'],
+};
 const points = new Intl.NumberFormat('en').format;
 const RANKS = [[74, 'Gold run'], [80, 'Silver run'], [90, 'Bronze run'], [Infinity, 'Harbor reached']]; // seconds
 const STOPS = [...checkpoints, { name: 'Harbor', s: FINISH_S }], place = (s) => `${Math.min(100, (s / FINISH_S) * 100)}%`;
@@ -121,6 +129,11 @@ export function createUI(actions) {
       if (passed !== r.checkpoint) { passed = r.checkpoint; [...$('progress').querySelectorAll('span')].forEach((d, i) => d.classList.toggle('done', i <= passed)); }
     },
     prompt(text) { set($('prompt'), text); },
+    crash(reason) {
+      const [title, tip] = CRASHES[reason];
+      set($('crash-note').firstElementChild, title);
+      set($('crash-note').lastElementChild, tip);
+    },
     flash(text) { const f = $('flash'); f.textContent = text; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); },
     /** Time at a stop, compared with the best run. */
     split(i, time) {
