@@ -6,7 +6,7 @@ const RANKS = [[74, 'Gold run'], [80, 'Silver run'], [90, 'Bronze run'], [Infini
 const STOPS = [...checkpoints, { name: 'Harbor', s: FINISH_S }], place = (s) => `${Math.min(100, (s / FINISH_S) * 100)}%`;
 // Private windows can refuse storage; the game still works, it just forgets.
 const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-const save = (k, v) => { try { localStorage.setItem(k, v); } catch { /* not remembered */ } };
+const save = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
 const parse = (text) => { try { return JSON.parse(text) ?? {}; } catch { return {}; } };
 
 export function formatTime(t) {
@@ -61,7 +61,8 @@ export function createUI(actions) {
     if (box) input.checked = settings[name]; else input.value = settings[name];
     input.addEventListener('input', () => {
       settings[name] = box ? input.checked : input.type === 'range' ? Number(input.value) : input.value;
-      save(SETTINGS, JSON.stringify(settings)); actions.setting(name);
+      const persisted = save(SETTINGS, JSON.stringify(settings));
+      actions.setting(name, persisted);
     });
   }
 
@@ -84,7 +85,14 @@ export function createUI(actions) {
     get pageOpen() { return 'page' in body.dataset; },
     back,
     progress: (part) => $('loading').style.setProperty('--done', part),
-    note: (text) => set($('graphics-note'), text),
+    note(text, reload, persisted) {
+      const button = document.querySelector('[data-do="reload"]');
+      button.hidden = !reload || !persisted;
+      const hint = !reload ? '' : persisted
+        ? 'Reload to apply texture detail. This ends any active run.'
+        : 'Texture detail cannot be saved because browser storage is unavailable.';
+      set($('graphics-note'), [text, hint].filter(Boolean).join(' '));
+    },
     state(name, s = 0) {
       body.dataset.state = name; delete body.dataset.page; opener = null;
       document.activeElement?.blur(); clearTimeout(wake); asleep = false;

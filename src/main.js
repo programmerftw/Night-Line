@@ -35,7 +35,12 @@ async function boot() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.1, 1600);
   THREE.DefaultLoadingManager.onProgress = (_, done, all) => document.getElementById('loading').style.setProperty('--done', (0.75 * done) / Math.max(all, 30));
   const [human, scans, kit, motion] = await Promise.all([loadHuman(), loadScans(), loadKit(), loadMotion(), document.fonts.load('800 92px "Barlow Condensed"')]);
-  const level = settings.graphics === 'auto' ? guess(renderer) : settings.graphics, light = level === 'low', sharp = { low: 2, medium: 4 }[level] ?? 8, seen = new Set();
+  const textureDetail = () => {
+    const level = settings.graphics === 'auto' ? guess(renderer) : settings.graphics;
+    return { low: 2, medium: 4 }[level] ?? 8;
+  };
+  const sharp = textureDetail(), light = sharp === 2, seen = new Set();
+  let graphicsSaved = true;
   const maps = (m) => { for (const v of Object.values(m)) if (v?.isTexture && !seen.has(v.source)) { seen.add(v.source); shrink(v, light ? 512 : 1024, sharp); } };
   Object.values(scans).forEach(maps); Object.values(kit).flat().forEach((part) => maps(part.material));
   const { lamps, lights, wet, update: updateCity } = buildCity(scene, scans, kit, light);
@@ -51,7 +56,13 @@ async function boot() {
     play: startRun, 'restart-run': startRun,
     resume() { go(resumeTo); audio.mute(false); },
     menu() { ride = createRide(); place(); go('menu'); audio.mute(false); audio.play('menu'); },
-    setting(name) { if (name === 'graphics') look.setQuality(settings.graphics); if (name === 'volume' || name === 'music') audio.volume(); },
+    setting(name, persisted) {
+      if (name === 'graphics') { graphicsSaved = persisted; look.setQuality(settings.graphics); }
+      if (name === 'volume' || name === 'music') audio.volume();
+    },
+    reload() {
+      if (state !== 'pause' || window.confirm('End this run and reload the game with the new textures?')) location.reload();
+    },
     full: fullScreen,
   });
   function fullScreen() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
@@ -60,7 +71,7 @@ async function boot() {
   for (const first of ['pointerdown', 'keydown']) addEventListener(first, () => { audio.start(); if (state === 'menu') audio.play('menu'); }, { once: true });
   const riding = () => state === 'play' || state === 'crash';
   const input = createInput(canvas, onKey, riding, (dx, dy) => { if (state === 'play' || state === 'menu') chase.turn(dx, dy); });
-  look.onQuality = ui.note;
+  look.onQuality = (text) => ui.note(text, textureDetail() !== sharp, graphicsSaved);
   look.setQuality(settings.graphics);
   loadJolt();
 
