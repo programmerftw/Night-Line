@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { headingAt, rails, railTop, segs, LENGTH, deckAt, seg, checkpoints } from '../src/route.js';
 import { cancelCharge, createRide, step, respawn } from '../src/skate.js';
+import { evaluateRun } from '../src/results.js';
 import { bot } from './bot.js';
 
 function run(control, { until = () => false, ride = createRide(), max = 200 } = {}) {
@@ -52,6 +53,21 @@ test('Trick Attack restores banked points and stats, not the section just replay
   assert.deepEqual([ride.score, ride.perfects, ride.maxCombo, ride.bestJump], saved);
   assert.equal(ride.retries, 1);
   assert.equal(ride.mode, 'attack');
+});
+test('Trick Attack rewards higher scores once; only Time Trial rewards faster times', () => {
+  const { ride } = run((r) => bot(r, { tricks: true }), { ride: createRide('attack') });
+  assert.ok(ride.finished && ride.score >= 5000);
+  const result = evaluateRun(ride, 100, []);
+  assert.ok(result.record && result.best === ride.score);
+  const ids = result.earned.map((a) => a.id);
+  assert.deepEqual(ids, ['harbor', 'perfect', 'combo', 'clean', 'attack']);
+  assert.deepEqual(evaluateRun(ride, ride.score, ids), { record: false, best: ride.score, earned: [] });
+  const fast = { ...ride, time: 72, retries: 1 };
+  assert.ok(!evaluateRun(fast, null, []).earned.some((a) => a.id === 'gold' || a.id === 'clean'));
+  const race = { ...fast, mode: 'time' };
+  assert.deepEqual(evaluateRun(race, 75, ids).earned.map((a) => a.id), ['gold']);
+  assert.equal(evaluateRun(race, 71, []).best, 71);
+  assert.equal(evaluateRun(race, 75, []).best, 72);
 });
 for (const [lane, tricks] of [[0, false], [1.5, false], [0, true]]) test(`full run, lane ${lane}, tricks ${tricks}`, () => {
   const { ride, seen } = run((r) => bot(r, { lane, tricks }));
