@@ -2,6 +2,8 @@
 
 A downhill skate run through a rainy neon city, in the browser. One hill, about 80 seconds, from the plaza to the harbor: ollie the gaps, grind the ledges, race the ghost of your best run.
 
+**Play it:** [https://night-line.ujjwalbalaji.workers.dev/](https://night-line.ujjwalbalaji.workers.dev/)
+
 ![Night Line](public/cover.jpg)
 
 | | |
@@ -77,14 +79,17 @@ Settings, best time, splits, the ghost, Trick Attack high score and achievements
 
 ## Put it online
 
+The live game is at [https://night-line.ujjwalbalaji.workers.dev/](https://night-line.ujjwalbalaji.workers.dev/). It is hosted on Cloudflare Workers as a static site.
+
 The build is a folder of static files with relative paths, so it works at the root of a site or in a sub-folder. It is about 30 MB, most of it models, textures and music.
 
 1. `npm run build`
 2. Upload the contents of `dist/`:
+   - **Cloudflare Workers** or **Cloudflare Pages**: build command `npm run build`, output folder `dist`.
    - **itch.io**: zip the contents of `dist/`, create a project of kind *HTML*, upload the zip, tick *This file will be played in the browser*, and allow full screen.
-   - **Netlify** or **Cloudflare Pages**: build command `npm run build`, output folder `dist`.
+   - **Netlify**: build command `npm run build`, output folder `dist`.
    - **GitHub Pages**: publish `dist/` with a Pages workflow.
-3. For link previews, replace `cover.jpg` in the `og:image` tag of `index.html` with its full address (`https://your-site/cover.jpg`); most sites ignore relative ones.
+3. For link previews, `og:image` in `index.html` must be a full address. It currently points at `https://night-line.ujjwalbalaji.workers.dev/cover.jpg`. If you host the game somewhere else, change that URL.
 
 Serve it over HTTPS and with gzip or Brotli on, which most hosts do by default. That shrinks the scripts, including the physics engine, to about a quarter.
 
