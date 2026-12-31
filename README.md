@@ -93,14 +93,6 @@ The build is a folder of static files with relative paths, so it works at the ro
 
 Serve it over HTTPS and with gzip or Brotli on, which most hosts do by default. That shrinks the scripts, including the physics engine, to about a quarter.
 
-### Before you announce it
-
-- [ ] Ride it on a Windows laptop with integrated graphics, and in Firefox
-- [ ] Listen to the mix on speakers and headphones
-- [ ] Try the trackpad look and `Esc` while riding
-- [ ] Watch two people who have never seen it play a first run
-- [ ] Choose a licence for your own code and add it as `LICENSE`
-
 ## How it is built
 
 [three.js](https://threejs.org) for drawing, [Jolt](https://github.com/jrouwe/JoltPhysics.js) for the crash ragdoll, [Vite](https://vite.dev) for building. No framework and no backend.
